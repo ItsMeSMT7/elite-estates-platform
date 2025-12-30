@@ -1,28 +1,89 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const path = require('path');
+// const open = require('open'); // Requires: npm install open
+require('dotenv').config();
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware to parse JSON (for Add Property form)
+// Middleware
 app.use(express.json());
-
-// Serve Static Files from the frontend directory
 app.use(express.static(path.join(__dirname, 'frontend')));
 
-// --- API ROUTES ---
-app.get('/api/properties', (req, res) => {
-    // In a production app, fetch this from a DB (e.g., MongoDB)
-    res.json([
-        { id: 1, title: 'Elite Skyline Penthouse', price: 1200000, mode: 'buy', type: 'apartment', loc: 'Mumbai' },
-        { id: 2, title: 'Modern Studio', price: 2500, mode: 'rent', type: 'apartment', loc: 'Delhi' }
-    ]);
+// --- MongoDB Connection & Server Start ---
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => {
+        console.log('✅ Connected to MongoDB Atlas');
+        
+        app.listen(PORT, async () => {
+            console.log(`🚀 Server running on port ${PORT}`);
+            
+            if (process.env.NODE_ENV !== 'production') {
+                console.log(`🌐 Opening http://localhost:${PORT} in your browser...`);
+                
+                // FIX: Import the 'open' function dynamically inside the async block
+                const { default: open } = await import('open');
+                await open(`http://localhost:${PORT}`);
+            }
+        });
+    })
+    .catch(err => {
+        console.error('❌ MongoDB Connection Error:', err);
+        process.exit(1);
+    });
+
+// --- Property Schema ---
+const propertySchema = new mongoose.Schema({
+    title: { type: String, required: true },
+    purpose: { type: String, required: true }, // Buy or Rent
+    type: { type: String, required: true },
+    bhk: Number,
+    sqft: Number,
+    price: { type: Number, required: true },
+    location: String,
+    description: String,
+    images: [String], 
+    createdAt: { type: Date, default: Date.now }
 });
 
-// --- FRONTEND ROUTES ---
+const Property = mongoose.model('Property', propertySchema);
+
+// --- API ROUTES ---
+
+// 1. Get All Properties (For Home Page)
+app.get('/api/properties', async (req, res) => {
+    try {
+        const properties = await Property.find().sort({ createdAt: -1 });
+        res.json(properties);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// 2. Add New Property (For Admin)
+app.post('/api/properties/add', async (req, res) => {
+    try {
+        const newProperty = new Property(req.body);
+        await newProperty.save();
+        res.status(201).json({ message: 'Property Added Successfully' });
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+// 3. Delete Property
+app.delete('/api/properties/:id', async (req, res) => {
+    try {
+        await Property.findByIdAndDelete(req.params.id);
+        res.json({ message: 'Deleted Successfully' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// --- FRONTEND ROUTING ---
+// Catch-all route to serve index.html for any non-API request
 app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, 'frontend', 'index.html'));
-});
-
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
 });

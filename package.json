@@ -1,0 +1,28 @@
+{
+  "name": "elite-estates-platform",
+  "version": "1.0.0",
+  "description": "Premium Broker-Managed Real Estate Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^4.18.2",
+    "mongoose": "^9.1.0",
+    "open": "^11.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ItsMeSMT7/elite-estates-platform.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ItsMeSMT7/elite-estates-platform/issues"
+  },
+  "homepage": "https://github.com/ItsMeSMT7/elite-estates-platform#readme"
+}

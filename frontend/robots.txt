@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin-dashboard
+Sitemap: https://your-site.onrender.com/sitemap.xml
