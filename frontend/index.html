@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Estates | Broker-Managed Property Portal</title>
+    <!-- Google Fonts: Inter for readability, Playfair Display for elegance -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary-blue: #0f172a;
+            --accent-gold: #c5a059;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --bg-light: #f8fafc;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- NAVIGATION --- */
+        header {
+            background: var(--white);
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span { color: var(--accent-gold); }
+
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+
+        .btn-login {
+            border: 1.5px solid var(--primary-blue);
+            padding: 10px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--primary-blue);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .btn-login:hover {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), 
+                        url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .hero h1 {
+            color: var(--white);
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 30px;
+        }
+
+        /* --- TABS & FILTERS --- */
+        .search-container {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            width: 100%;
+            max-width: 900px;
+            margin-top: -60px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 25px;
+            border: none;
+            background: #e2e8f0;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-gold);
+            color: var(--white);
+        }
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .btn-search {
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-search:hover { background: #1e293b; }
+
+        /* --- PROPERTY GRID --- */
+        .content-section {
+            max-width: 1200px;
+            margin: 80px auto;
+            padding: 0 20px;
+        }
+
+        .section-header {
+            margin-bottom: 40px;
+            border-left: 4px solid var(--accent-gold);
+            padding-left: 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* --- PROPERTY CARD --- */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .card-img {
+            height: 220px;
+            width: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .card:hover .card-img { transform: scale(1.05); }
+
+        .card-content { padding: 20px; }
+
+        .card-tag {
+            background: rgba(197, 160, 89, 0.1);
+            color: var(--accent-gold);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+
+        .card-location {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-details {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-top: 1px solid #f1f5f9;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .card-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+        }
+
+        .btn-view {
+            display: block;
+            text-align: center;
+            background: var(--bg-light);
+            color: var(--primary-blue);
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-view:hover {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 60px 5% 30px;
+            margin-top: 100px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-about h3 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 20px;
+            color: var(--accent-gold);
+        }
+
+        .footer-contact p {
+            margin-bottom: 10px;
+            color: #94a3b8;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #1e293b;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .filter-bar { grid-template-columns: 1fr; }
+            header { padding: 0 20px; }
+            .nav-links { display: none; } /* Simplified for mobile */
+        }
+    </style>
+    <title>Buy & Rent Premium Properties | EliteEstates Brokerage</title>
+<meta name="description" content="Discover luxury apartments, villas, and lands managed by certified brokers. Verified listings with best market prices.">
+<meta name="keywords" content="real estate, buy property, rent apartment, luxury villas, broker managed listings">
+
+<meta property="og:title" content="EliteEstates - Premium Property Portal">
+<meta property="og:description" content="Find your dream home with our expert broker team.">
+<meta property="og:image" content="https://yourdomain.com/assets/preview-image.jpg">
+<meta property="og:url" content="https://yourdomain.com">
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <header>
+        <a href="#" class="logo">ELITE<span>ESTATES</span></a>
+        <nav class="nav-links">
+            <a href="#" style="text-decoration: none; color: var(--text-main); font-weight: 500;">Buy</a>
+            <a href="#" style="text-decoration: none; color: var(--text-main); font-weight: 500;">Rent</a>
+            <a href="#" class="btn-login">Broker Login</a>
+        </nav>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h1>Find Your Dream Property</h1>
+    </section>
+
+    <!-- FILTER SECTION -->
+    <div class="search-container" style="margin-left: auto; margin-right: auto;">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="setMode('buy')">Buy</button>
+            <button class="tab-btn" onclick="setMode('rent')">Rent</button>
+        </div>
+        <div class="filter-bar">
+            <div class="filter-group">
+                <select id="property-type">
+                    <option value="">Property Type</option>
+                    <option value="apartment">Apartment</option>
+                    <option value="villa">Villa</option>
+                    <option value="office">Office Space</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select id="bhk">
+                    <option value="">BHK</option>
+                    <option value="1">1 BHK</option>
+                    <option value="2">2 BHK</option>
+                    <option value="3">3 BHK</option>
+                    <option value="4">4+ BHK</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <input type="text" placeholder="Budget (Max Price)" id="budget">
+            </div>
+            <button class="btn-search" onclick="handleSearch()">Search Properties</button>
+        </div>
+    </div>
+
+    <!-- PROPERTY GRID -->
+    <main class="content-section">
+        <div class="section-header">
+            <h2>Featured Properties</h2>
+            <p>Handpicked premium listings managed by our expert brokers.</p>
+        </div>
+
+        <div class="grid" id="property-grid">
+            <!-- Property Card 1 -->
+            <article class="card">
+                <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=600&q=80" alt="Villa" class="card-img">
+                <div class="card-content">
+                    <span class="card-tag">Verified</span>
+                    <h3 class="card-title">Skyline Premium Villa</h3>
+                    <p class="card-location">📍 Beverly Hills, Los Angeles</p>
+                    <div class="card-price">$2,500,000</div>
+                    <div class="card-details">
+                        <span>🛏️ 4 BHK</span>
+                        <span>📏 3,200 sqft</span>
+                    </div>
+                    <a href="#" class="btn-view">View Details</a>
+                </div>
+            </article>
+
+            <!-- Property Card 2 -->
+            <article class="card">
+                <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=80" alt="Penthouse" class="card-img">
+                <div class="card-content">
+                    <span class="card-tag">New Launch</span>
+                    <h3 class="card-title">Modern Luxury Penthouse</h3>
+                    <p class="card-location">📍 Manhattan, New York</p>
+                    <div class="card-price">$1,800,000</div>
+                    <div class="card-details">
+                        <span>🛏️ 3 BHK</span>
+                        <span>📏 2,100 sqft</span>
+                    </div>
+                    <a href="#" class="btn-view">View Details</a>
+                </div>
+            </article>
+
+            <!-- Property Card 3 -->
+            <article class="card">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6199f7e009?auto=format&fit=crop&w=600&q=80" alt="Estate" class="card-img">
+                <div class="card-content">
+                    <span class="card-tag">Exclusive</span>
+                    <h3 class="card-title">Green Valley Estate</h3>
+                    <p class="card-location">📍 Greenwich, Connecticut</p>
+                    <div class="card-price">$3,200,000</div>
+                    <div class="card-details">
+                        <span>🛏️ 5 BHK</span>
+                        <span>📏 4,500 sqft</span>
+                    </div>
+                    <a href="#" class="btn-view">View Details</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-about">
+                <h3>Elite Estates</h3>
+                <p>The gold standard in broker-managed real estate. We connect serious buyers with premium inventory.</p>
+            </div>
+            <div class="footer-contact">
+                <h4>Contact Broker</h4>
+                <p>📧 contact@eliteestates.com</p>
+                <p>📞 +1 (555) 000-1234</p>
+                <p>📍 5th Avenue, New York, NY</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <p><a href="#" style="color: #94a3b8; text-decoration: none;">Privacy Policy</a></p>
+                <p><a href="#" style="color: #94a3b8; text-decoration: none;">Terms of Service</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2023 Elite Estates Portal. All rights reserved. Managed by Authorized Brokers only.
+        </div>
+    </footer>
+
+    <script>
+        // --- LOGIC FOR TABS ---
+        function setMode(mode) {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            console.log("Searching for:", mode);
+            // This is where you would filter your results via API
+        }
+
+        // --- SEARCH HANDLER ---
+        function handleSearch() {
+            const type = document.getElementById('property-type').value;
+            const bhk = document.getElementById('bhk').value;
+            const budget = document.getElementById('budget').value;
+
+            console.log("Filters applied:", { type, bhk, budget });
+            
+            // Animation Feedback
+            const grid = document.getElementById('property-grid');
+            grid.style.opacity = '0.5';
+            setTimeout(() => {
+                grid.style.opacity = '1';
+                alert("Searching for properties based on your filters...");
+            }, 400);
+        }
+
+        // --- SMOOTH SCROLL REVEAL ---
+        window.addEventListener('scroll', () => {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                const cardTop = card.getBoundingClientRect().top;
+                if(cardTop < window.innerHeight - 100) {
+                    card.style.opacity = '1';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

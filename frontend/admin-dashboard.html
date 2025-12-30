@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Broker Dashboard | Elite Estates</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #0f172a;
+            --accent-gold: #c5a059;
+            --sidebar-width: 260px;
+            --bg-body: #f1f5f9;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: var(--sidebar-width);
+            background: var(--primary-blue);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 0;
+            z-index: 100;
+        }
+
+        .brand {
+            padding: 0 30px 40px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+        .brand span { color: var(--accent-gold); }
+
+        .nav-menu { list-style: none; flex-grow: 1; }
+
+        .nav-item {
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-left-color: var(--accent-gold);
+        }
+
+        .logout-box {
+            padding: 20px 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            padding: 40px;
+        }
+
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome h1 { font-size: 1.8rem; margin-bottom: 5px; }
+        .welcome p { color: var(--text-light); }
+
+        .btn-add {
+            background: var(--primary-blue);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-add:hover { background: var(--accent-gold); transform: translateY(-2px); }
+
+        /* --- STATS CARDS --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .stat-card h3 { color: var(--text-light); font-size: 0.85rem; text-transform: uppercase; margin-bottom: 10px; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 700; color: var(--primary-blue); }
+
+        /* --- PROPERTY TABLE --- */
+        .table-container {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 15px 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:hover { background: #fbfcfd; }
+
+        .prop-info { display: flex; align-items: center; gap: 15px; }
+        .prop-thumb { width: 50px; height: 50px; border-radius: 6px; object-fit: cover; }
+        .prop-name { font-weight: 600; display: block; }
+        .prop-loc { font-size: 0.8rem; color: var(--text-light); }
+
+        /* BADGES */
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .status-available { background: #dcfce7; color: #166534; }
+        .status-rented { background: #fef9c3; color: #854d0e; }
+        .status-sold { background: #fee2e2; color: #991b1b; }
+
+        /* ACTIONS */
+        .action-btns { display: flex; gap: 10px; }
+        .btn-icon {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-edit:hover { background: #eff6ff; border-color: #3b82f6; color: #3b82f6; }
+        .btn-delete:hover { background: #fef2f2; border-color: var(--danger); color: var(--danger); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            aside { width: 80px; }
+            .brand, .nav-item span, .logout-box span { display: none; }
+            main { margin-left: 80px; }
+            .nav-item { justify-content: center; padding: 20px 0; }
+        }
+
+        @media (max-width: 768px) {
+            main { padding: 20px; }
+            .dash-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .table-container { overflow-x: auto; }
+        }
+    </style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside>
+        <div class="brand">ELITE<span>ESTATES</span></div>
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-item active">🏠 <span>Dashboard</span></a></li>
+            <li><a href="#" class="nav-item">📋 <span>My Listings</span></a></li>
+            <li><a href="#" class="nav-item">💬 <span>Leads/Messages</span></a></li>
+            <li><a href="#" class="nav-item">⚙️ <span>Settings</span></a></li>
+        </ul>
+        <div class="logout-box">
+            <a href="admin-login.html" class="nav-item" style="padding: 0; border: none;">🚪 <span>Logout</span></a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <header class="dash-header">
+            <div class="welcome">
+                <h1>Broker Dashboard</h1>
+                <p>Manage your properties and active listings.</p>
+            </div>
+            <button class="btn-add" onclick="addNewProperty()">+ Add New Property</button>
+        </header>
+
+        <!-- QUICK STATS -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Properties</h3>
+                <div class="value">24</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Listings</h3>
+                <div class="value">18</div>
+            </div>
+            <div class="stat-card">
+                <h3>Sold/Rented</h3>
+                <div class="value">06</div>
+            </div>
+            <div class="stat-card">
+                <h3>New Leads</h3>
+                <div class="value" style="color: var(--accent-gold);">12</div>
+            </div>
+        </section>
+
+        <!-- PROPERTY TABLE -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Property</th>
+                        <th>Type</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="property-list">
+                    <!-- Row 1 -->
+                    <tr>
+                        <td>
+                            <div class="prop-info">
+                                <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=100&q=80" alt="" class="prop-thumb">
+                                <div>
+                                    <span class="prop-name">Skyline Luxury Penthouse</span>
+                                    <span class="prop-loc">Manhattan, NY</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Buy</td>
+                        <td>$1,800,000</td>
+                        <td><span class="status-badge status-available">Available</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-icon btn-edit" title="Edit">✏️</button>
+                                <button class="btn-icon btn-delete" title="Delete" onclick="deleteProperty(this)">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <!-- Row 2 -->
+                    <tr>
+                        <td>
+                            <div class="prop-info">
+                                <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=100&q=80" alt="" class="prop-thumb">
+                                <div>
+                                    <span class="prop-name">Modern Studio Apartment</span>
+                                    <span class="prop-loc">Brooklyn, NY</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Rent</td>
+                        <td>$3,500/mo</td>
+                        <td><span class="status-badge status-rented">Rented</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-icon btn-edit" title="Edit">✏️</button>
+                                <button class="btn-icon btn-delete" title="Delete" onclick="deleteProperty(this)">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <!-- Row 3 -->
+                    <tr>
+                        <td>
+                            <div class="prop-info">
+                                <img src="https://images.unsplash.com/photo-1600585154340-be6199f7e009?auto=format&fit=crop&w=100&q=80" alt="" class="prop-thumb">
+                                <div>
+                                    <span class="prop-name">Green Valley Estate</span>
+                                    <span class="prop-loc">Greenwich, CT</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>Buy</td>
+                        <td>$3,200,000</td>
+                        <td><span class="status-badge status-sold">Sold</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-icon btn-edit" title="Edit">✏️</button>
+                                <button class="btn-icon btn-delete" title="Delete" onclick="deleteProperty(this)">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        function addNewProperty() {
+            // In a real app, this would open a modal or navigate to a form page
+            alert("Redirecting to Property Add Form...");
+        }
+
+        function deleteProperty(btn) {
+            // Confirmation UX
+            const row = btn.closest('tr');
+            const propName = row.querySelector('.prop-name').innerText;
+            
+            if (confirm(`Are you sure you want to delete "${propName}"? This action cannot be undone.`)) {
+                row.style.opacity = '0';
+                row.style.transform = 'translateX(20px)';
+                setTimeout(() => {
+                    row.remove();
+                    alert("Property deleted successfully.");
+                }, 300);
+            }
+        }
+
+        // Active state toggling
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                navItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
