@@ -195,3 +195,34 @@ function showToast(message, type = 'success') {
     
     setTimeout(() => { toast.style.display = 'none'; }, 3000);
 }
+
+// Inside js/admin.js
+const categorySelect = document.getElementById('prop-category');
+const dynamicFields = document.getElementById('dynamic-fields');
+
+categorySelect.addEventListener('change', (e) => {
+    const value = e.target.value;
+    let html = '';
+
+    if (value === 'Flat') {
+        html = `
+            <label>BHK Type</label>
+            <select name="bhk" required>
+                <option value="1BHK">1 BHK</option>
+                <option value="2BHK">2 BHK</option>
+                <option value="3BHK">3 BHK</option>
+                <option value="More">More</option>
+            </select>`;
+    } else if (value === 'Land') {
+        html = `
+            <label>Area Value</label>
+            <input type="number" name="areaValue" required>
+            <label>Unit</label>
+            <select name="areaUnit">
+                <option value="Gunta">Gunta</option>
+                <option value="Acre">Acre</option>
+            </select>`;
+    }
+    // Bungalows only need Price/Location which are standard fields
+    dynamicFields.innerHTML = html;
+});

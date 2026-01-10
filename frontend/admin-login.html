@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Broker Login | Elite Estates Admin</title>
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
     <style>
         :root {
             --primary-blue: #0f172a;
@@ -19,16 +17,11 @@
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-slate);
-            /* Subtle geometric pattern background */
             background-image: radial-gradient(#cbd5e1 0.5px, transparent 0.5px);
             background-size: 20px 20px;
             height: 100vh;
@@ -38,14 +31,13 @@
             padding: 20px;
         }
 
-        /* --- LOGIN CARD --- */
         .login-card {
             background: var(--white);
             width: 100%;
             max-width: 420px;
             padding: 50px 40px;
             border-radius: 16px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
             text-align: center;
             animation: slideUpFade 0.8s ease-out;
         }
@@ -70,7 +62,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* --- FORM STYLING --- */
         .form-group {
             text-align: left;
             margin-bottom: 25px;
@@ -83,13 +74,11 @@
             font-weight: 600;
             color: var(--primary-blue);
             margin-bottom: 8px;
-            margin-left: 2px;
         }
 
         .form-group input {
             width: 100%;
             padding: 14px 16px;
-            font-family: 'Inter', sans-serif;
             font-size: 1rem;
             border: 1.5px solid #e2e8f0;
             border-radius: 8px;
@@ -104,7 +93,6 @@
             box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.05);
         }
 
-        /* --- LOGIN BUTTON --- */
         .btn-login {
             width: 100%;
             padding: 15px;
@@ -116,7 +104,6 @@
             font-weight: 700;
             cursor: pointer;
             transition: var(--transition);
-            margin-top: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -129,24 +116,6 @@
             box-shadow: 0 5px 15px rgba(197, 160, 89, 0.4);
         }
 
-        .btn-login:active {
-            transform: translateY(0);
-        }
-
-        /* --- UTILS --- */
-        .back-link {
-            display: inline-block;
-            margin-top: 30px;
-            font-size: 0.85rem;
-            color: var(--text-light);
-            text-decoration: none;
-            transition: var(--transition);
-        }
-
-        .back-link:hover {
-            color: var(--primary-blue);
-        }
-
         #error-message {
             color: var(--error);
             font-size: 0.85rem;
@@ -155,39 +124,28 @@
             animation: shake 0.4s ease-in-out;
         }
 
-        /* --- ANIMATIONS --- */
-        @keyframes slideUpFade {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            text-decoration: none;
         }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-
-        /* --- SPINNER --- */
+        /* Spinner Animation */
         .spinner {
             width: 18px;
             height: 18px;
-            border: 2.5px solid rgba(255,255,255,0.3);
-            border-top: 2.5px solid #fff;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid #fff;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
             display: none;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes slideUpFade { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
     </style>
 </head>
 <body>
@@ -196,21 +154,17 @@
         <a href="index.html" class="logo">ELITE<span>ESTATES</span></a>
         <h2>BROKER ADMINISTRATIVE PORTAL</h2>
 
-        <div id="error-message">Invalid credentials. Please try again.</div>
+        <div id="error-message">Invalid contact or password.</div>
 
         <form id="loginForm">
             <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" placeholder="Enter your username" required>
+                <label for="contact">Contact Number</label>
+                <input type="text" id="contact" placeholder="9876543210" required>
             </div>
 
-            <div class="form-group" style="margin-bottom: 15px;">
+            <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" placeholder="••••••••" required>
-            </div>
-
-            <div style="text-align: right; margin-bottom: 25px;">
-                <a href="#" style="font-size: 0.8rem; color: var(--text-light); text-decoration: none;">Forgot Password?</a>
+                <input type="password" id="password" placeholder="broker@password123" required>
             </div>
 
             <button type="submit" class="btn-login" id="submitBtn">
@@ -229,37 +183,48 @@
         const spinner = document.getElementById('spinner');
         const errorMsg = document.getElementById('error-message');
 
-        loginForm.addEventListener('submit', (e) => {
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             
-            // UI Feedback: Loading state
+            // UI Feedback
             btnText.textContent = "Authenticating...";
             spinner.style.display = "block";
             submitBtn.style.pointerEvents = "none";
             errorMsg.style.display = "none";
 
-            // Simulated Backend Delay
-            setTimeout(() => {
-                const user = document.getElementById('username').value;
-                const pass = document.getElementById('password').value;
+            const contact = document.getElementById('contact').value;
+            const password = document.getElementById('password').value;
 
-                // Simple simulated check (Replace with real backend call)
-                if(user === "admin" && pass === "broker123") {
-                    window.location.href = "broker-dashboard.html";
+            try {
+                // Connecting to the backend route we created in server.js
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contact, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Set session locally to persist login
+                    localStorage.setItem('elite_broker_session', 'active');
+                    // Clear any user data to prevent conflicts
+                    localStorage.removeItem('user_data');
+                    // Use the redirect URL from server response
+                    window.location.href = result.redirect || "admin-dashboard.html";
                 } else {
-                    // Fail state
-                    btnText.textContent = "Sign In to Dashboard";
-                    spinner.style.display = "none";
-                    submitBtn.style.pointerEvents = "auto";
-                    errorMsg.style.display = "block";
-                    
-                    // Clear password
-                    document.getElementById('password').value = "";
+                    throw new Error("Invalid credentials");
                 }
-            }, 1500);
-        });
 
-        // Input focus animation logic - already handled by CSS
+            } catch (err) {
+                // Handle Fail State
+                btnText.textContent = "Sign In to Dashboard";
+                spinner.style.display = "none";
+                submitBtn.style.pointerEvents = "auto";
+                errorMsg.style.display = "block";
+                document.getElementById('password').value = "";
+            }
+        });
     </script>
 </body>
 </html>

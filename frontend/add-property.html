@@ -203,22 +203,21 @@
                 <div class="form-grid">
                     <div class="form-group full-width">
                         <label>Property Title <span>*</span></label>
-                        <input type="text" placeholder="e.g. 3BHK Luxury Apartment with Sea View" required>
+                        <input type="text" name="title" placeholder="e.g. 3BHK Luxury Apartment with Sea View" required>
                     </div>
                     <div class="form-group">
                         <label>Purpose <span>*</span></label>
-                        <select required>
-                            <option value="sell">For Sale</option>
-                            <option value="rent">For Rent</option>
+                        <select name="purpose" required>
+                            <option value="Buy">For Sale</option>
+                            <option value="Rent">For Rent</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Property Type <span>*</span></label>
-                        <select id="propType" onchange="toggleFields()" required>
-                            <option value="flat">Flat/Apartment</option>
-                            <option value="bungalow">Bungalow/Villa</option>
-                            <option value="land">Plot/Land</option>
-                            <option value="office">Office Space</option>
+                        <label>Property Category <span>*</span></label>
+                        <select name="category" id="propCategory" onchange="toggleFields()" required>
+                            <option value="Flat">Flat/Apartment</option>
+                            <option value="Bungalow">Bungalow/Villa</option>
+                            <option value="Land">Plot/Land</option>
                         </select>
                     </div>
                 </div>
@@ -230,25 +229,32 @@
                 <div class="form-grid">
                     <div class="form-group" id="bhkGroup">
                         <label>BHK <span>*</span></label>
-                        <select>
-                            <option value="1">1 BHK</option>
-                            <option value="2">2 BHK</option>
-                            <option value="3" selected>3 BHK</option>
-                            <option value="4">4 BHK</option>
-                            <option value="5">5+ BHK</option>
+                        <select name="bhk">
+                            <option value="1BHK">1 BHK</option>
+                            <option value="2BHK">2 BHK</option>
+                            <option value="3BHK" selected>3 BHK</option>
+                            <option value="4BHK">4 BHK</option>
+                            <option value="More">5+ BHK</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="areaGroup" style="display: none;">
+                        <label>Area Value <span>*</span></label>
+                        <input type="number" name="areaValue" placeholder="e.g. 5">
+                    </div>
+                    <div class="form-group" id="unitGroup" style="display: none;">
+                        <label>Area Unit <span>*</span></label>
+                        <select name="areaUnit">
+                            <option value="Gunta">Gunta</option>
+                            <option value="Acre">Acre</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Total Area (Sqft) <span>*</span></label>
-                        <input type="number" placeholder="e.g. 1500" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Price ($) <span>*</span></label>
-                        <input type="number" placeholder="e.g. 500000" required>
+                        <label>Price (₹) <span>*</span></label>
+                        <input type="number" name="price" placeholder="e.g. 5000000" required>
                     </div>
                     <div class="form-group">
                         <label>Location <span>*</span></label>
-                        <input type="text" placeholder="e.g. Beverly Hills, CA" required>
+                        <input type="text" name="location" placeholder="e.g. Pune, Maharashtra" required>
                     </div>
                 </div>
             </div>
@@ -257,18 +263,16 @@
             <div class="card">
                 <h2 class="section-title">Description & Images</h2>
                 <div class="form-group full-width" style="margin-bottom: 25px;">
-                    <label>Property Description <span>*</span></label>
-                    <textarea placeholder="Describe the property features, amenities, and nearby landmarks..."></textarea>
+                    <label>Property Description</label>
+                    <textarea name="description" placeholder="Describe the property features, amenities, and nearby landmarks..."></textarea>
                 </div>
 
-                <label style="margin-bottom: 10px; display: block;">Upload Property Images <span>*</span></label>
-                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
-                    <span style="font-size: 2rem;">📸</span>
-                    <p>Click to upload or drag and drop images here</p>
-                    <p style="font-size: 0.75rem;">(JPEG, PNG up to 5MB each)</p>
-                    <input type="file" id="fileInput" multiple hidden accept="image/*">
+                <label style="margin-bottom: 10px; display: block;">Property Photos</label>
+                <div class="form-group full-width">
+                    <input type="file" id="property-images" name="images" multiple accept="image/*" style="margin-bottom: 15px;">
+                    <div id="image-preview" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 15px;"></div>
+                    <p style="font-size: 0.8rem; color: var(--text-light);">Select multiple photos (JPG, PNG, WebP). First image will be the main photo.</p>
                 </div>
-                <div id="filePreview" style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;"></div>
             </div>
 
             <div class="form-actions">
@@ -282,18 +286,89 @@
     </div>
 
     <script>
-        // Conditional Logic: Hide BHK for Land/Plot
+        // Conditional Logic: Show/Hide fields based on category
         function toggleFields() {
-            const type = document.getElementById('propType').value;
+            const category = document.getElementById('propCategory').value;
             const bhkGroup = document.getElementById('bhkGroup');
-            if (type === 'land') {
-                bhkGroup.style.opacity = '0.3';
-                bhkGroup.querySelector('select').disabled = true;
+            const areaGroup = document.getElementById('areaGroup');
+            const unitGroup = document.getElementById('unitGroup');
+            
+            if (category === 'Land') {
+                bhkGroup.style.display = 'none';
+                areaGroup.style.display = 'block';
+                unitGroup.style.display = 'block';
+                areaGroup.querySelector('input').required = true;
+                bhkGroup.querySelector('select').required = false;
             } else {
-                bhkGroup.style.opacity = '1';
-                bhkGroup.querySelector('select').disabled = false;
+                bhkGroup.style.display = 'block';
+                areaGroup.style.display = 'none';
+                unitGroup.style.display = 'none';
+                bhkGroup.querySelector('select').required = true;
+                areaGroup.querySelector('input').required = false;
             }
         }
+
+        // Image compression function
+        function compressImage(file, maxWidth = 600, quality = 0.6) {
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = function() {
+                    const ratio = Math.min(maxWidth / img.width, maxWidth / img.height);
+                    canvas.width = img.width * ratio;
+                    canvas.height = img.height * ratio;
+                    
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                    resolve(compressedDataUrl);
+                };
+                
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        // Handle image preview
+        const imageInput = document.getElementById('property-images');
+        const imagePreview = document.getElementById('image-preview');
+        let selectedImages = [];
+
+        imageInput.addEventListener('change', async function(e) {
+            const files = Array.from(e.target.files);
+            selectedImages = [];
+            imagePreview.innerHTML = '<p>Compressing images...</p>';
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (file.type.startsWith('image/')) {
+                    const compressedDataUrl = await compressImage(file);
+                    selectedImages.push(compressedDataUrl);
+                    
+                    const imgContainer = document.createElement('div');
+                    imgContainer.style.cssText = 'position: relative; border-radius: 8px; overflow: hidden;';
+                    
+                    const img = document.createElement('img');
+                    img.src = compressedDataUrl;
+                    img.style.cssText = 'width: 100%; height: 80px; object-fit: cover; border-radius: 6px;';
+                    
+                    const removeBtn = document.createElement('button');
+                    removeBtn.innerHTML = '×';
+                    removeBtn.style.cssText = 'position: absolute; top: 2px; right: 2px; background: red; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 12px;';
+                    removeBtn.onclick = () => {
+                        const index = selectedImages.indexOf(compressedDataUrl);
+                        selectedImages.splice(index, 1);
+                        imgContainer.remove();
+                    };
+                    
+                    imgContainer.appendChild(img);
+                    imgContainer.appendChild(removeBtn);
+                    
+                    if (i === 0) imagePreview.innerHTML = '';
+                    imagePreview.appendChild(imgContainer);
+                }
+            }
+        });
 
         // Handle Form Submission
         const form = document.getElementById('propertyForm');
@@ -301,38 +376,62 @@
         const spinner = document.getElementById('btnSpinner');
         const btnText = document.getElementById('btnText');
 
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
             
             // Show Loading State
-            submitBtn.style.pointerEvents = 'none';
+            submitBtn.disabled = true;
             spinner.style.display = 'block';
-            btnText.textContent = 'Uploading Listing...';
+            btnText.textContent = 'Saving to Database...';
 
-            // Simulate API Call
-            setTimeout(() => {
-                alert("Property added successfully!");
-                window.location.href = 'admin-dashboard.html';
-            }, 2000);
-        });
-
-        // Simple File Preview Simulation
-        document.getElementById('fileInput').addEventListener('change', function(e) {
-            const preview = document.getElementById('filePreview');
-            preview.innerHTML = ''; 
-            for (let i = 0; i < this.files.length; i++) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    const img = document.createElement('img');
-                    img.src = event.target.result;
-                    img.style.width = '80px';
-                    img.style.height = '80px';
-                    img.style.objectFit = 'cover';
-                    img.style.borderRadius = '6px';
-                    img.style.border = '1px solid #ddd';
-                    preview.appendChild(img);
+            // Collect form data
+            const formData = new FormData(form);
+            const propertyData = {};
+            
+            // Convert FormData to object
+            for (let [key, value] of formData.entries()) {
+                if (key === 'images') {
+                    // Skip the file input, we'll use selectedImages array instead
+                    continue;
+                } else if (key === 'price' || key === 'areaValue') {
+                    propertyData[key] = Number(value);
+                } else if (value) {
+                    propertyData[key] = value;
                 }
-                reader.readAsDataURL(this.files[i]);
+            }
+            
+            // Add selected images as base64 data
+            if (selectedImages.length > 0) {
+                propertyData.images = selectedImages;
+            }
+
+            console.log('Sending property data:', propertyData);
+
+            try {
+                const response = await fetch('/api/properties/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(propertyData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert("✅ Property added successfully to MongoDB!");
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    throw new Error(result.error || 'Failed to save property');
+                }
+            } catch (error) {
+                console.error('Error saving property:', error);
+                alert("❌ Error: " + error.message);
+                
+                // Reset button state
+                submitBtn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.textContent = 'Save Property Listing';
             }
         });
     </script>

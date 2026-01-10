@@ -28,6 +28,13 @@ const DOM = {
 // 3. INITIALIZATION
 document.addEventListener('DOMContentLoaded', () => {
     initApp();
+    
+    // Auto-refresh properties every 30 seconds to show new additions
+    setInterval(async () => {
+        console.log('Auto-refreshing properties...');
+        await loadProperties();
+        applyFilters();
+    }, 30000);
 });
 
 async function initApp() {
@@ -46,18 +53,27 @@ async function initApp() {
 // 4. DATA FETCHING
 async function loadProperties() {
     try {
-        // In production: const response = await fetch('https://api.yourapp.com/properties');
-        // For now, we simulate a backend response
-        const mockData = [
-            { id: 1, title: 'Skyline Premium Villa', loc: 'Beverly Hills, LA', price: 2500000, bhk: 4, sqft: 3200, type: 'villa', mode: 'buy', img: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=600&q=80' },
-            { id: 2, title: 'Modern Studio Apt', loc: 'Brooklyn, NY', price: 3500, bhk: 1, sqft: 850, type: 'apartment', mode: 'rent', img: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=80' },
-            { id: 3, title: 'Green Valley Estate', loc: 'Greenwich, CT', price: 3200000, bhk: 5, sqft: 4500, type: 'villa', mode: 'buy', img: 'https://images.unsplash.com/photo-1600585154340-be6199f7e009?auto=format&fit=crop&w=600&q=80' },
-            { id: 4, title: 'Downtown Office', loc: 'Manhattan, NY', price: 12000, bhk: 0, sqft: 1200, type: 'office', mode: 'rent', img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80' },
-            { id: 5, title: 'Luxury Penthouse', loc: 'Miami, FL', price: 1500000, bhk: 3, sqft: 2100, type: 'apartment', mode: 'buy', img: 'https://images.unsplash.com/photo-1600607687940-4e524cb35a3a?auto=format&fit=crop&w=600&q=80' }
-        ];
-
-        // Simulate network delay
-        State.allProperties = await new Promise(resolve => setTimeout(() => resolve(mockData), 500));
+        const response = await fetch('/api/properties');
+        if (!response.ok) throw new Error('Failed to fetch properties');
+        
+        const properties = await response.json();
+        
+        // Transform MongoDB data to match the expected format
+        State.allProperties = properties
+            .filter(prop => !prop.status || prop.status === 'Available') // Only show available properties
+            .map(prop => ({
+                id: prop._id,
+                title: prop.title,
+                loc: prop.location,
+                price: prop.price,
+                bhk: prop.bhk || (prop.category === 'Flat' ? '3' : '0'),
+                sqft: prop.areaValue || 1200,
+                type: prop.category?.toLowerCase() || 'apartment',
+                mode: prop.purpose?.toLowerCase() || 'buy',
+                img: prop.images?.[0] || 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=80'
+            }));
+        
+        console.log('Loaded properties from database:', State.allProperties.length);
         
     } catch (error) {
         console.error("Failed to load properties:", error);
@@ -153,4 +169,151 @@ function debounce(func, timeout = 300) {
         clearTimeout(timer);
         timer = setTimeout(() => { func.apply(this, args); }, timeout);
     };
+}
+
+// Handle User Signup
+const signupForm = document.getElementById('userSignupForm');
+
+if (signupForm) {
+    signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const userData = {
+            name: document.getElementById('userName').value,
+            email: document.getElementById('userEmail').value,
+            phone: document.getElementById('userPhone').value
+        };
+
+        try {
+            const response = await fetch('/api/user/signup', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(userData)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert("Welcome! Your details have been shared with the broker.");
+                signupForm.reset();
+            } else {
+                alert("Signup failed: " + result.message);
+            }
+        } catch (error) {
+            console.error("Error during signup:", error);
+            alert("Connection error. Please try again.");
+        }
+    });
+}
+// Toggle between Login and Signup tabs
+document.getElementById('tab-signup').addEventListener('click', () => {
+    document.getElementById('unified-login-form').style.display = 'none';
+    document.getElementById('unified-signup-form').style.display = 'block';
+});
+
+// Handle Signup
+document.getElementById('unified-signup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = {
+        name: document.getElementById('signup-name').value,
+        email: document.getElementById('signup-email').value,
+        phone: document.getElementById('signup-phone').value,
+        password: document.getElementById('signup-pass').value
+    };
+
+    const response = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+    if (result.isExisting) {
+        alert(result.message); // "You are already our customer..."
+        document.getElementById('tab-login').click(); // Switch to login tab
+    } else if (result.success) {
+        alert("Welcome to Elite Estates!");
+        location.reload();
+    }
+});
+
+// Handle Login (Unified)
+document.getElementById('unified-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const identifier = document.getElementById('login-id').value;
+    const password = document.getElementById('login-pass').value;
+
+    const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password })
+    });
+
+    const result = await response.json();
+    if (result.success) {
+        if (result.role === 'broker') {
+            window.location.href = result.redirect; // Go to Admin Panel
+        } else {
+            window.location.href = result.redirect; // Stay on Main Page
+        }
+    } else {
+        alert("Invalid login details.");
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const authTrigger = document.getElementById('auth-trigger');
+    const authModal = document.getElementById('auth-modal');
+    const closeModal = document.getElementById('close-auth');
+
+    console.log("Auth System Initialized"); // Debugging: Check console
+
+    if (authTrigger && authModal) {
+        authTrigger.onclick = function(e) {
+            e.preventDefault();
+            console.log("Button Clicked!"); // Debugging
+            authModal.classList.add('active');
+        };
+    } else {
+        console.error("Missing elements: trigger or modal not found!");
+    }
+
+    if (closeModal) {
+        closeModal.onclick = function() {
+            authModal.classList.remove('active');
+        };
+    }
+
+    // Close on background click
+    window.onclick = function(event) {
+        if (event.target == authModal) {
+            authModal.classList.remove('active');
+        }
+    };
+});
+
+
+// Inside js/main.js
+document.addEventListener('DOMContentLoaded', () => {
+    updateAuthUI();
+});
+
+function updateAuthUI() {
+    const navCta = document.querySelector('.nav-cta');
+    const userSession = JSON.parse(localStorage.getItem('user_data')); // Store name/role here on login
+
+    if (userSession && userSession.name) {
+        navCta.innerHTML = `
+            <span class="welcome-msg" style="margin-right:15px; font-weight:600;">Welcome, ${userSession.name}</span>
+            <button onclick="handleLogout()" class="btn-logout" style="cursor:pointer; padding:8px 15px; border-radius:5px; border:1px solid #0f172a;">Logout</button>
+        `;
+    }
+}
+
+function handleLogout() {
+    localStorage.removeItem('user_data');
+    localStorage.removeItem('elite_broker_session');
+    window.location.href = 'index.html'; // Redirect to main page
 }

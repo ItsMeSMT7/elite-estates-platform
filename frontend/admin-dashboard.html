@@ -237,19 +237,19 @@
         <section class="stats-grid">
             <div class="stat-card">
                 <h3>Total Properties</h3>
-                <div class="value">24</div>
+                <div class="value" id="total-properties">0</div>
             </div>
             <div class="stat-card">
-                <h3>Active Listings</h3>
-                <div class="value">18</div>
+                <h3>Available</h3>
+                <div class="value" id="available-properties">0</div>
             </div>
             <div class="stat-card">
                 <h3>Sold/Rented</h3>
-                <div class="value">06</div>
+                <div class="value" id="sold-rented">0</div>
             </div>
             <div class="stat-card">
                 <h3>New Leads</h3>
-                <div class="value" style="color: var(--accent-gold);">12</div>
+                <div class="value" style="color: var(--accent-gold);" id="new-leads">0</div>
             </div>
         </section>
 
@@ -266,92 +266,151 @@
                     </tr>
                 </thead>
                 <tbody id="property-list">
-                    <!-- Row 1 -->
-                    <tr>
-                        <td>
-                            <div class="prop-info">
-                                <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=100&q=80" alt="" class="prop-thumb">
-                                <div>
-                                    <span class="prop-name">Skyline Luxury Penthouse</span>
-                                    <span class="prop-loc">Manhattan, NY</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td>Buy</td>
-                        <td>$1,800,000</td>
-                        <td><span class="status-badge status-available">Available</span></td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-icon btn-edit" title="Edit">✏️</button>
-                                <button class="btn-icon btn-delete" title="Delete" onclick="deleteProperty(this)">🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- Row 2 -->
-                    <tr>
-                        <td>
-                            <div class="prop-info">
-                                <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=100&q=80" alt="" class="prop-thumb">
-                                <div>
-                                    <span class="prop-name">Modern Studio Apartment</span>
-                                    <span class="prop-loc">Brooklyn, NY</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td>Rent</td>
-                        <td>$3,500/mo</td>
-                        <td><span class="status-badge status-rented">Rented</span></td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-icon btn-edit" title="Edit">✏️</button>
-                                <button class="btn-icon btn-delete" title="Delete" onclick="deleteProperty(this)">🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- Row 3 -->
-                    <tr>
-                        <td>
-                            <div class="prop-info">
-                                <img src="https://images.unsplash.com/photo-1600585154340-be6199f7e009?auto=format&fit=crop&w=100&q=80" alt="" class="prop-thumb">
-                                <div>
-                                    <span class="prop-name">Green Valley Estate</span>
-                                    <span class="prop-loc">Greenwich, CT</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td>Buy</td>
-                        <td>$3,200,000</td>
-                        <td><span class="status-badge status-sold">Sold</span></td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-icon btn-edit" title="Edit">✏️</button>
-                                <button class="btn-icon btn-delete" title="Delete" onclick="deleteProperty(this)">🗑️</button>
-                            </div>
-                        </td>
-                    </tr>
+                    <!-- Properties will be loaded dynamically -->
                 </tbody>
             </table>
         </div>
     </main>
 
     <script>
-        function addNewProperty() {
-            // In a real app, this would open a modal or navigate to a form page
-            alert("Redirecting to Property Add Form...");
+        // Load properties on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProperties();
+            
+            // Auto-refresh every 10 seconds to show new properties
+            setInterval(() => {
+                console.log('Auto-refreshing admin dashboard...');
+                loadProperties();
+            }, 5000); // Refresh every 5 seconds
+        });
+
+        async function loadProperties() {
+            try {
+                const response = await fetch('/api/properties');
+                const properties = await response.json();
+                displayProperties(properties);
+                updateStats(properties);
+            } catch (error) {
+                console.error('Error loading properties:', error);
+            }
         }
 
-        function deleteProperty(btn) {
-            // Confirmation UX
-            const row = btn.closest('tr');
-            const propName = row.querySelector('.prop-name').innerText;
+        function displayProperties(properties) {
+            const tbody = document.getElementById('property-list');
+            tbody.innerHTML = '';
             
-            if (confirm(`Are you sure you want to delete "${propName}"? This action cannot be undone.`)) {
-                row.style.opacity = '0';
-                row.style.transform = 'translateX(20px)';
-                setTimeout(() => {
-                    row.remove();
-                    alert("Property deleted successfully.");
-                }, 300);
+            if (properties.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: #666;">No properties found. Add your first property!</td></tr>';
+                return;
+            }
+            
+            properties.forEach(property => {
+                const row = document.createElement('tr');
+                const imageUrl = (property.images && property.images.length > 0) 
+                    ? property.images[0] 
+                    : 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=100&q=80';
+                    
+                row.innerHTML = `
+                    <td>
+                        <div class="prop-info">
+                            <img src="${imageUrl}" alt="" class="prop-thumb" onerror="this.src='https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=100&q=80'">
+                            <div>
+                                <span class="prop-name">${property.title}</span>
+                                <span class="prop-loc">${property.location}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${property.category} - ${property.purpose}</td>
+                    <td>₹${property.price.toLocaleString()}</td>
+                    <td><span class="status-badge status-${getStatusClass(property.status || 'Available')}">${property.status || 'Available'}</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-icon btn-edit" title="Edit Status" onclick="editProperty('${property._id}', '${property.status || 'Available'}')">✏️</button>
+                            <button class="btn-icon btn-delete" title="Delete" onclick="deleteProperty('${property._id}')">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStats(properties) {
+            const total = properties.length;
+            const available = properties.filter(p => (p.status || 'Available') === 'Available').length;
+            const soldRented = properties.filter(p => ['Sold', 'Rented'].includes(p.status)).length;
+            
+            document.getElementById('total-properties').textContent = total;
+            document.getElementById('available-properties').textContent = available;
+            document.getElementById('sold-rented').textContent = soldRented;
+            document.getElementById('new-leads').textContent = '0';
+        }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case 'Available': return 'available';
+                case 'Rented': return 'rented';
+                case 'Sold': return 'sold';
+                default: return 'available';
+            }
+        }
+
+        function editProperty(propertyId, currentStatus) {
+            const newStatus = prompt(`Current Status: ${currentStatus}\n\nSelect new status:\n1. Available\n2. Rented\n3. Sold\n\nEnter 1, 2, or 3:`);
+            
+            let statusValue;
+            switch(newStatus) {
+                case '1': statusValue = 'Available'; break;
+                case '2': statusValue = 'Rented'; break;
+                case '3': statusValue = 'Sold'; break;
+                default: return;
+            }
+            
+            updatePropertyStatus(propertyId, statusValue);
+        }
+
+        async function updatePropertyStatus(propertyId, status) {
+            try {
+                console.log(`Updating property ${propertyId} to ${status}`);
+                
+                const response = await fetch(`/api/properties/${propertyId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                
+                const result = await response.json();
+                console.log('Update response:', result);
+                
+                if (response.ok) {
+                    loadProperties(); // Reload to show updated status
+                    alert(`✅ Property status updated to: ${status}`);
+                } else {
+                    console.error('Update failed:', result);
+                    alert(`❌ Failed to update status: ${result.error || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error updating property status:', error);
+                alert('❌ Network error updating property status');
+            }
+        }
+
+        function addNewProperty() {
+            window.location.href = 'add-property.html';
+        }
+
+        async function deleteProperty(propertyId) {
+            if (confirm('Are you sure you want to delete this property?')) {
+                try {
+                    const response = await fetch(`/api/properties/${propertyId}`, {
+                        method: 'DELETE'
+                    });
+                    if (response.ok) {
+                        loadProperties(); // Reload properties
+                        alert('Property deleted successfully.');
+                    }
+                } catch (error) {
+                    alert('Error deleting property.');
+                }
             }
         }
 
@@ -362,6 +421,15 @@
                 navItems.forEach(i => i.classList.remove('active'));
                 this.classList.add('active');
             });
+        });
+
+        // Logout functionality
+        document.querySelector('.logout-box a').addEventListener('click', function(e) {
+            e.preventDefault();
+            // Clear all session data
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = 'index.html';
         });
     </script>
 </body>
